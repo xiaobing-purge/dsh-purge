@@ -245,6 +245,99 @@ function upload(message) {
   process.exit(1);
 }
 
+/* ------------------------------------------------------------- api upload */
+/*
+ * 走 GitHub Contents API 直传，不碰 git 协议。
+ * 这台机器到 github.com:443 时通时不通，但 api.github.com 一直 200，
+ * 所以留一条纯 HTTPS 的旁路：git 推不动时改走这里。
+ */
+
+const API = 'https://api.github.com';
+
+async function api(pathname, init = {}) {
+  const cred = detectCredentials();
+  if (cred.kind !== 'token') {
+    throw Object.assign(new Error('api upload needs GITHUB_TOKEN / .secrets/token.txt'), { code: 'noToken' });
+  }
+  const res = await fetch(`${API}${pathname}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${cred.token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'dsh-purge-intake',
+      ...(init.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let body;
+  try { body = text ? JSON.parse(text) : null; } catch { body = text; }
+  return { status: res.status, ok: res.ok, body };
+}
+
+async function apiGetFileSha(repoPath) {
+  const r = await api(`/repos/${cfg.repo.owner}/${cfg.repo.name}/contents/${encodeURI(repoPath)}?ref=${cfg.repo.branch}`);
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`api get ${repoPath}: ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
+  return r.body?.sha ?? null;
+}
+
+async function apiPutFile(repoPath, absFile, message) {
+  const sha = await apiGetFileSha(repoPath);
+  const content = fs.readFileSync(absFile).toString('base64');
+  const r = await api(`/repos/${cfg.repo.owner}/${cfg.repo.name}/contents/${encodeURI(repoPath)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      content,
+      branch: cfg.repo.branch,
+      ...(sha ? { sha } : {}),
+    }),
+  });
+  if (!r.ok) {
+    throw Object.assign(
+      new Error(`api put ${repoPath}: ${r.status} ${JSON.stringify(r.body).slice(0, 300)}`),
+      { status: r.status },
+    );
+  }
+  return r.body?.commit?.sha ?? null;
+}
+
+async function apiUpload(message) {
+  // 与 git 分支不同：这里只能提交工作区里已存在的文件，按 git status 的结果挑
+  const list = git(['status', '--porcelain'], {}).stdout
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .filter((l) => !l.startsWith('D'))
+    .map((l) => l.replace(/^\?\?\s+|^[AMRD]\s+/, '').replace(/^"|"$/g, ''))
+    .filter((p) => p && fs.existsSync(path.join(ROOT, p)));
+
+  if (!list.length) {
+    console.log(JSON.stringify({ pushed: false, reason: 'nothing to push', mode: 'api' }, null, 2));
+    return { pushed: false };
+  }
+
+  const msg = message || `${cfg.upload.commitPrefix} ${new Date().toISOString()} (${list.length} file${list.length === 1 ? '' : 's'})`;
+  const results = [];
+  let lastCommit = null;
+  for (const rel of list) {
+    try {
+      const sha = await apiPutFile(rel.replaceAll('\\', '/'), path.join(ROOT, rel), msg);
+      lastCommit = sha || lastCommit;
+      results.push({ path: rel, ok: true, commit: sha ? sha.slice(0, 8) : null });
+    } catch (e) {
+      results.push({ path: rel, ok: false, error: String(e.message).slice(0, 200) });
+      if (e.status === 401 || e.status === 403) break;
+    }
+  }
+  const ok = results.filter((r) => r.ok).length;
+  console.log(JSON.stringify({ mode: 'api', pushed: ok > 0, uploaded: ok, failed: results.length - ok, results }, null, 2));
+  if (!ok) process.exit(3);
+  return { pushed: true, mode: 'api', commit: lastCommit, files: results.filter((r) => r.ok).map((r) => r.path), message: msg };
+}
+
 function markUploaded(files, commit) {
   const ledgerPath = path.join(ABS('inbox'), '_ledger.json');
   const ledger = readJson(ledgerPath, { entries: [] });
@@ -336,15 +429,47 @@ const positional = rest.filter((a, i) => !a.startsWith('--') && rest[i - 1] !== 
 switch (cmd) {
   case 'status': status(); break;
   case 'intake': intake(positional); break;
-  case 'upload': upload(argvMessage); break;
+  case 'upload': {
+    if (rest.includes('--api')) { apiUpload(argvMessage); break; }
+    upload(argvMessage);
+    break;
+  }
   case 'receipt': receipt(); break;
   case 'sync': {
     if (positional.length) intake(positional);
+    if (rest.includes('--api')) { apiUpload(argvMessage); break; }
     const up = upload(argvMessage);
     if (up && up.pushed) receipt(); else console.log(JSON.stringify({ skippedReceipt: true }, null, 2));
     break;
   }
+  case 'preflight': {
+    (async () => {
+      const out = { transport: {}, auth: {} };
+      for (const [name, u] of [['github', 'https://github.com'], ['api', `${API}/rate_limit`]]) {
+        const t0 = Date.now();
+        try {
+          const r = await fetch(u, { method: 'HEAD' });
+          out.transport[name] = { ok: r.ok || r.status < 500, status: r.status, ms: Date.now() - t0 };
+        } catch (e) {
+          out.transport[name] = { ok: false, error: String(e.message).slice(0, 120), ms: Date.now() - t0 };
+        }
+      }
+      const cred = detectCredentials();
+      out.auth.mode = cred.kind;
+      if (cred.kind === 'token') {
+        const r = await api(`/repos/${cfg.repo.owner}/${cfg.repo.name}`);
+        out.auth.tokenValid = r.ok;
+        out.auth.repoPrivate = r.body?.private ?? null;
+        out.auth.canPush = r.body?.permissions?.push ?? null;
+        out.auth.status = r.status;
+        const who = await api('/user');
+        out.auth.login = who.body?.login ?? null;
+      }
+      console.log(JSON.stringify(out, null, 2));
+    })();
+    break;
+  }
   default:
-    console.error('usage: repo.mjs <status|intake|upload|receipt|sync> [args]');
+    console.error('usage: repo.mjs <status|preflight|intake|upload|receipt|sync> [--api] [--message "..."] [args]');
     process.exit(2);
 }
