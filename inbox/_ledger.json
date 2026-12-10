@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2026-12-10T13:45:12.419Z",
+  "entries": [
+    {
+      "at": "2026-12-10T13:45:12.419Z",
+      "source": "C:\\Users\\HP\\Desktop\\ko-intake-demo\\连接验收.txt",
+      "stored": "files/e1dcdd05724f-连接验收.txt",
+      "name": "连接验收.txt",
+      "bytes": 124,
+      "sha256": "e1dcdd05724ff3fca9c50575f2ff14758ba00dc7808ba86a40d80b00759b62b8",
+      "uploaded": false,
+      "commit": null
+    }
+  ]
+}

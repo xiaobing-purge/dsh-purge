@@ -1,0 +1,15 @@
+{
+  "kind": "upload-receipt",
+  "generatedAt": "2026-12-10T13:44:16.419Z",
+  "remote": "https://github.com/xiaobing-purge/dsh-purge.git",
+  "branch": "main",
+  "head": "d2317104ea843976a08e61bcf071f9883127ab7c0b1004fbef7d02839d31f531",
+  "headShort": "d2317104",
+  "commitAuthor": "xiaobing-purge",
+  "commitDate": "2026-12-10T21:43:52+08:00",
+  "commitSubject": "intake: 2026-12-10T13:43:52.369Z (2 files)",
+  "filesInCommit": 0,
+  "totalBytes": 0,
+  "files": [],
+  "verifyUrl": "https://github.com/xiaobing-purge/dsh-purge/commit/d2317104ea843976a08e61bcf071f9883127ab7c0b1004fbef7d02839d31f531"
+}
