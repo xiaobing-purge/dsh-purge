@@ -1,0 +1,25 @@
+{
+  "kind": "upload-receipt",
+  "generatedAt": "2026-12-10T13:45:15.200Z",
+  "remote": "https://github.com/xiaobing-purge/dsh-purge.git",
+  "branch": "main",
+  "head": "642951dc9a31520b13309dcce1373e3bb0c84fe151a7c7a3856112f189a1044a",
+  "headShort": "642951dc",
+  "commitAuthor": "xiaobing-purge",
+  "commitDate": "2026-12-10T21:45:12+08:00",
+  "commitSubject": "intake: 链路验收样本",
+  "filesInCommit": 1,
+  "totalBytes": 124,
+  "files": [
+    {
+      "name": "连接验收.txt",
+      "bytes": 124,
+      "sha256": "e1dcdd05724ff3fca9c50575f2ff14758ba00dc7808ba86a40d80b00759b62b8",
+      "stored": "files/e1dcdd05724f-连接验收.txt",
+      "uploaded": false,
+      "commit": null,
+      "at": "2026-12-10T13:45:12.419Z"
+    }
+  ],
+  "verifyUrl": "https://github.com/xiaobing-purge/dsh-purge/commit/642951dc9a31520b13309dcce1373e3bb0c84fe151a7c7a3856112f189a1044a"
+}
