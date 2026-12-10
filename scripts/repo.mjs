@@ -1,0 +1,350 @@
+#!/usr/bin/env node
+/**
+ * repo.mjs - dsh-purge 仓库收发台
+ *
+ * 一个文件承担四件事：收件登记、上传、回执、状态。
+ * 不依赖任何第三方包，node 20+ 直接跑。
+ *
+ *   node scripts/repo.mjs status
+ *   node scripts/repo.mjs intake  <path...>        # 把文件放进 inbox/ + files/ 并登记
+ *   node scripts/repo.mjs upload  [--message "..."] # 提交并推到 origin
+ *   node scripts/repo.mjs receipt                   # 生成回执（json + md）
+ *   node scripts/repo.mjs sync                      # intake + upload + receipt 一把过
+ *
+ * 认证优先级：
+ *   1. 环境变量 GITHUB_TOKEN / GH_TOKEN（走 git 的 http extraHeader）
+ *   2. git credential manager 已存的凭据（走原生 git push）
+ *   3. 远端可匿名写（通常不成立）
+ * 三者都不成立时 upload 会以 exit 3 退出，并写明缺哪一样。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const CFG_PATH = path.join(ROOT, 'config', 'repo.config.json');
+
+const readJson = (p, fallback) => {
+  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return fallback; }
+};
+const writeJson = (p, v) => {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n', 'utf8');
+};
+const cfg = readJson(CFG_PATH, null);
+if (!cfg) {
+  console.error('missing config/repo.config.json');
+  process.exit(2);
+}
+
+const L = cfg.layout;
+const ABS = (k) => path.join(ROOT, L[k]);
+const sha256 = (file) =>
+  crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+
+const git = (args, opts = {}) =>
+  spawnSync('git', args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: process.env.GIT_TERMINAL_PROMPT ?? '0',
+      GCM_INTERACTIVE: process.env.GCM_INTERACTIVE ?? 'never',
+      ...(opts.env || {}),
+    },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+
+const gitOut = (args, opts) => {
+  const r = git(args, opts);
+  if (r.status !== 0) {
+    const e = new Error(`git ${args.join(' ')} failed (${r.status}): ${(r.stderr || r.stdout || '').trim()}`);
+    e.code = r.status;
+    e.stderr = r.stderr;
+    throw e;
+  }
+  return (r.stdout || '').trim();
+};
+
+/* ---------------------------------------------------------------- status */
+
+function status() {
+  const remote = gitOut(['config', '--get', 'remote.origin.url']);
+  const branch = cfg.repo.branch;
+  const head = gitOut(['rev-parse', '--short', 'HEAD']);
+  const porcelain = gitOut(['status', '--porcelain']);
+  const token = Boolean(process.env.GITHUB_TOKEN || process.env.GH_TOKEN);
+  const inbox = countFiles(ABS('inbox'));
+  const files = countFiles(ABS('files'));
+  const receipts = fs.existsSync(ABS('receipts'))
+    ? fs.readdirSync(ABS('receipts')).filter((f) => f.endsWith('.json')).length
+    : 0;
+  const out = {
+    root: ROOT,
+    remote,
+    branch,
+    head,
+    dirty: porcelain.length > 0,
+    dirtyCount: porcelain ? porcelain.split('\n').filter(Boolean).length : 0,
+    tokenInEnv: token,
+    inboxFiles: inbox,
+    filesFiles: files,
+    receipts,
+    gitVersion: gitOut(['--version']),
+  };
+  console.log(JSON.stringify(out, null, 2));
+  return out;
+}
+
+function countFiles(dir) {
+  if (!fs.existsSync(dir)) return 0;
+  let n = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === '.gitkeep') continue;
+    if (e.isDirectory()) n += countFiles(path.join(dir, e.name));
+    else n += 1;
+  }
+  return n;
+}
+
+/* ---------------------------------------------------------------- intake */
+
+function intake(paths) {
+  if (!paths.length) {
+    console.error('intake: no paths given');
+    process.exit(2);
+  }
+  const ledgerPath = path.join(ABS('inbox'), '_ledger.json');
+  const ledger = readJson(ledgerPath, { updatedAt: null, entries: [] });
+  const stamp = new Date().toISOString();
+  const added = [];
+
+  for (const src of paths) {
+    const abs = path.resolve(src);
+    if (!fs.existsSync(abs)) {
+      console.error(`intake: skip missing ${abs}`);
+      continue;
+    }
+    const stack = [abs];
+    while (stack.length) {
+      const cur = stack.pop();
+      const st = fs.statSync(cur);
+      if (st.isDirectory()) {
+        for (const name of fs.readdirSync(cur)) stack.push(path.join(cur, name));
+        continue;
+      }
+      if (st.size > cfg.upload.maxFileBytes) {
+        console.error(`intake: skip oversize ${cur} (${st.size}B)`);
+        continue;
+      }
+      const base = path.basename(cur);
+      const digest = sha256(cur);
+      const short = digest.slice(0, 12);
+      const target = path.join(ABS('files'), `${short}-${base}`);
+      if (!fs.existsSync(target)) fs.copyFileSync(cur, target);
+      const entry = {
+        at: stamp,
+        source: cur,
+        stored: path.relative(ROOT, target).replaceAll('\\', '/'),
+        name: base,
+        bytes: st.size,
+        sha256: digest,
+        uploaded: false,
+        commit: null,
+      };
+      ledger.entries.push(entry);
+      added.push(entry);
+    }
+  }
+
+  ledger.updatedAt = stamp;
+  ledger.entries = ledger.entries.slice(-cfg.upload.maxFilesPerRun * 20);
+  writeJson(ledgerPath, ledger);
+  console.log(JSON.stringify({ added: added.length, entries: added.map((e) => e.stored) }, null, 2));
+  return added;
+}
+
+/* ---------------------------------------------------------------- upload */
+
+function readTokenFile() {
+  // .secrets/token.txt 已被 .gitignore 挡在外面，作为环境变量之外的备用注入点
+  for (const name of ['token.txt', 'github.token', 'pat.txt']) {
+    const p = path.join(ABS('secrets'), name);
+    if (!fs.existsSync(p)) continue;
+    const t = fs.readFileSync(p, 'utf8').trim();
+    if (t) return t;
+  }
+  return null;
+}
+
+function detectCredentials() {
+  const t = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || readTokenFile();
+  if (t) return { kind: 'token', token: t };
+  return { kind: 'git-credential-manager' };
+}
+
+function gitEnvFor(cred) {
+  if (cred.kind !== 'token') return {};
+  const basic = Buffer.from(`x-access-token:${cred.token}`).toString('base64');
+  return {
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: `http.https://github.com/.extraheader`,
+    GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${basic}`,
+  };
+}
+
+function upload(message) {
+  const cred = detectCredentials();
+  const env = gitEnvFor(cred);
+  const run = (args) => gitOut(args, { env });
+
+  run(['config', `http.version`, cfg.upload.httpVersion]);
+  run(['config', 'user.name', cfg.upload.authorName]);
+  run(['config', 'user.email', cfg.upload.authorEmail]);
+
+  run(['add', '-A']);
+  const staged = git(['diff', '--cached', '--name-only'], { env }).stdout.trim();
+  if (!staged) {
+    console.log(JSON.stringify({ pushed: false, reason: 'nothing to commit' }, null, 2));
+    return { pushed: false };
+  }
+  const files = staged.split('\n').filter(Boolean);
+  const msg = message || `${cfg.upload.commitPrefix} ${new Date().toISOString()} (${files.length} file${files.length === 1 ? '' : 's'})`;
+  run(['commit', '-m', msg]);
+
+  let lastErr;
+  for (let attempt = 1; attempt <= cfg.upload.retry; attempt += 1) {
+    const r = git(['push', 'origin', `HEAD:${cfg.repo.branch}`], { env });
+    if (r.status === 0) {
+      const head = run(['rev-parse', 'HEAD']);
+      console.log(JSON.stringify({
+        pushed: true,
+        attempt,
+        commit: head,
+        commitShort: head.slice(0, 8),
+        message: msg,
+        files,
+        cred: cred.kind,
+      }, null, 2));
+      markUploaded(files, head);
+      return { pushed: true, commit: head, files, message: msg };
+    }
+    lastErr = (r.stderr || r.stdout || '').trim();
+    if (/Authentication failed|could not read Username|cannot prompt/i.test(lastErr)) break;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, cfg.upload.retryDelayMs);
+  }
+
+  console.error(`upload failed: ${lastErr}`);
+  if (/could not read Username|Authentication failed|cannot prompt/i.test(lastErr || '')) {
+    console.error('need credentials: set GITHUB_TOKEN, or run `git credential-manager github login` once.');
+    process.exit(3);
+  }
+  process.exit(1);
+}
+
+function markUploaded(files, commit) {
+  const ledgerPath = path.join(ABS('inbox'), '_ledger.json');
+  const ledger = readJson(ledgerPath, { entries: [] });
+  const set = new Set(files);
+  for (const e of ledger.entries) {
+    if (set.has(e.stored)) { e.uploaded = true; e.commit = commit; }
+  }
+  ledger.updatedAt = new Date().toISOString();
+  writeJson(ledgerPath, ledger);
+}
+
+/* --------------------------------------------------------------- receipt */
+
+function receipt() {
+  const led = readJson(path.join(ABS('inbox'), '_ledger.json'), { entries: [] });
+  const head = gitOut(['rev-parse', 'HEAD']);
+  const short = head.slice(0, 8);
+  const remote = gitOut(['config', '--get', 'remote.origin.url']);
+  const lastCommit = gitOut(['log', '-1', '--pretty=%H%x09%an%x09%ad%x09%s', '--date=iso-strict']);
+  const [c, an, ad, subj] = lastCommit.split('\t');
+  const pick = led.entries.filter((e) => e.commit === head);
+  const rows = (pick.length ? pick : led.entries.slice(-20)).map((e) => ({
+    name: e.name,
+    bytes: e.bytes,
+    sha256: e.sha256,
+    stored: e.stored,
+    uploaded: e.uploaded,
+    commit: e.commit ? e.commit.slice(0, 8) : null,
+    at: e.at,
+  }));
+  const r = {
+    kind: 'upload-receipt',
+    generatedAt: new Date().toISOString(),
+    remote,
+    branch: cfg.repo.branch,
+    head,
+    headShort: short,
+    commitAuthor: an,
+    commitDate: ad,
+    commitSubject: subj,
+    filesInCommit: rows.length,
+    totalBytes: rows.reduce((n, x) => n + x.bytes, 0),
+    files: rows,
+    verifyUrl: `${remote.replace(/\.git$/, '')}/commit/${head}`,
+  };
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const jsonPath = path.join(ABS('receipts'), `${stamp}-${short}.json`);
+  writeJson(jsonPath, r);
+
+  const md = [];
+  md.push(`# 上传回执 · ${short}`);
+  md.push('');
+  md.push(`- 仓库：${remote}`);
+  md.push(`- 分支：${cfg.repo.branch}`);
+  md.push(`- 提交：\`${head}\``);
+  md.push(`- 作者：${an} · ${ad}`);
+  md.push(`- 说明：${subj}`);
+  md.push(`- 文件：${r.filesInCommit} 个 / ${r.totalBytes} 字节`);
+  md.push(`- 校验：${r.verifyUrl}`);
+  md.push('');
+  md.push('| 文件 | 字节 | SHA256 | 提交 |');
+  md.push('|---|---|---|---|');
+  for (const f of rows) {
+    md.push(`| ${f.name} | ${f.bytes} | \`${f.sha256.slice(0, 16)}…\` | ${f.commit ?? '—'} |`);
+  }
+  const mdPath = path.join(ABS('receipts'), `${stamp}-${short}.md`);
+  fs.writeFileSync(mdPath, md.join('\n') + '\n', 'utf8');
+
+  // 滚动保留
+  const all = fs.readdirSync(ABS('receipts')).sort();
+  while (all.length > cfg.receipt.keepLast * 2) {
+    const victim = path.join(ABS('receipts'), all.shift());
+    try { fs.unlinkSync(victim); } catch { /* ignore */ }
+  }
+
+  console.log(JSON.stringify({ receiptJson: path.relative(ROOT, jsonPath), receiptMd: path.relative(ROOT, mdPath), head: short, files: rows.length }, null, 2));
+  return r;
+}
+
+/* ------------------------------------------------------------------ main */
+
+const [cmd, ...rest] = process.argv.slice(2);
+const argvMessage = (() => {
+  const i = rest.indexOf('--message');
+  return i >= 0 ? rest[i + 1] : null;
+})();
+const positional = rest.filter((a, i) => !a.startsWith('--') && rest[i - 1] !== '--message');
+
+switch (cmd) {
+  case 'status': status(); break;
+  case 'intake': intake(positional); break;
+  case 'upload': upload(argvMessage); break;
+  case 'receipt': receipt(); break;
+  case 'sync': {
+    if (positional.length) intake(positional);
+    const up = upload(argvMessage);
+    if (up && up.pushed) receipt(); else console.log(JSON.stringify({ skippedReceipt: true }, null, 2));
+    break;
+  }
+  default:
+    console.error('usage: repo.mjs <status|intake|upload|receipt|sync> [args]');
+    process.exit(2);
+}

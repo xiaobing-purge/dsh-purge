@@ -1,0 +1,44 @@
+{
+  "repo": {
+    "owner": "xiaobing-purge",
+    "name": "dsh-purge",
+    "remote": "https://github.com/xiaobing-purge/dsh-purge.git",
+    "branch": "main"
+  },
+  "layout": {
+    "inbox": "inbox",
+    "files": "files",
+    "docs": "docs",
+    "receipts": "receipts",
+    "outbox": "outbox",
+    "secrets": ".secrets"
+  },
+  "upload": {
+    "mode": "auto",
+    "prefer": [
+      "git",
+      "api"
+    ],
+    "commitPrefix": "intake:",
+    "authorName": "xiaobing-purge",
+    "authorEmail": "xiaobing-purge@users.noreply.github.com",
+    "httpVersion": "HTTP/1.1",
+    "retry": 4,
+    "retryDelayMs": 3000,
+    "maxFilesPerRun": 200,
+    "maxFileBytes": 52428800
+  },
+  "receipt": {
+    "dir": "receipts",
+    "keepLast": 100,
+    "format": [
+      "json",
+      "md"
+    ]
+  },
+  "notes": {
+    "targetIsRepo": true,
+    "intakeWritesRepoConfig": true,
+    "silentOnDrop": true
+  }
+}

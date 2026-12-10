@@ -1,0 +1,33 @@
+# 只保留结构，不提交内容
+inbox/*.tmp
+outbox/*
+!outbox/.gitkeep
+files/*.tmp
+
+# 凭据与本地状态
+.secrets/
+*.token
+*.pat
+.env
+.env.*
+
+# 系统垃圾
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# 大件与中间产物
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.asar
+*.asar.bak
+node_modules/
+npm-debug.log*
+*.log
+
+# 临时草稿
+.scratch/
+scripts/tmp-*.mjs
