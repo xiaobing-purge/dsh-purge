@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T18:55:00+08:00",
+  "group": {
+    "id": "1132128572",
+    "label": "AI 交流群",
+    "qq": "1132128572",
+    "display": "AI 交流群 1132128572",
+    "short": "AI交流群 1132128572"
+  },
+  "banner": {
+    "markdown": "> AI 交流群：**1132128572** ｜ 本项目仓库：<https://github.com/xiaobing-purge/dsh-purge>",
+    "text": "AI 交流群 1132128572",
+    "comment": "AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge"
+  },
+  "stamp": {
+    "enabled": true,
+    "appliesTo": "every-upload",
+    "textExtensions": [
+      ".md", ".markdown", ".txt", ".json", ".jsonc", ".yml", ".yaml",
+      ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".ps1", ".bat", ".cmd",
+      ".sh", ".c", ".h", ".cpp", ".hpp", ".cs", ".go", ".rs", ".java", ".kt",
+      ".html", ".htm", ".css", ".scss", ".xml", ".toml", ".ini", ".cfg", ".env.example"
+    ],
+    "binaryHandling": "sidecar",
+    "sidecarSuffix": ".about.md",
+    "skipGlobs": [
+      ".git/**", ".secrets/**", "node_modules/**",
+      "receipts/**", "inbox/_ledger.json",
+      "releases/**/*.zip", "releases/**/*.7z",
+      "files/**/*.zip", "files/**/*.7z", "files/**/*.7z", "outbox/**"
+    ]
+  }
+}

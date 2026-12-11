@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 /**
  * index-releases.mjs - 回填/校验 releases/index.json
  *

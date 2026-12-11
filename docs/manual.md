@@ -1,3 +1,4 @@
+> AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 # 收发台运行手册
 
 ## 一、流程

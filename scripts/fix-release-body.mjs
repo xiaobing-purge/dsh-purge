@@ -1,4 +1,10 @@
-// fix-release-body.mjs - 按 index.json 重写两个 release 的正文与标题（正确 UTF-8）
+#!/usr/bin/env node
+// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
+/**
+ * fix-release-body.mjs - 按 index.json 重写 release 的正文与标题（正确 UTF-8）
+ *
+ * 正文固定带 AI 交流群 1132128572，改一次索引再跑一次就能同步到全部 Release。
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const token = fs.readFileSync(path.join(ROOT, '.secrets', 'token.txt'), 'utf8').trim();
 const idx = JSON.parse(fs.readFileSync(path.join(ROOT, 'releases', 'index.json'), 'utf8'));
+const GROUP = idx.contact?.group || '1132128572';
 const H = {
   Authorization: `Bearer ${token}`,
   Accept: 'application/vnd.github+json',
@@ -18,6 +25,8 @@ for (const rel of list) {
   const pkg = idx.packages.find((p) => rel.tag_name.startsWith(p.id));
   if (!pkg) continue;
   const body = [
+    `> AI 交流群 ${GROUP} ｜ https://github.com/xiaobing-purge/dsh-purge`,
+    '',
     pkg.summary,
     '',
     '| 项 | 值 |',
@@ -27,8 +36,9 @@ for (const rel of list) {
     `| 解压后 | ${pkg.uncompressedBytes} B |`,
     `| 包根 | \`${pkg.rootDir}\` |`,
     `| 许可 | ${pkg.license} |`,
+    `| 交流群 | AI 交流群 ${GROUP} |`,
     '',
-    `**SHA256**`,
+    '**SHA256**',
     '',
     `\`${pkg.zipSha256}\``,
     '',

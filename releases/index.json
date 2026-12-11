@@ -23,7 +23,8 @@
         "unzipTo": "任意目录",
         "command": "powershell -ExecutionPolicy Bypass -File install.ps1",
         "notes": "zip 内有三层嵌套目录，真正的包根在 dsh-purge-6.6.66/dsh-purge-6.6.66-install/dsh-purge-6.6.66/"
-      }
+      },
+      "contact": "AI 交流群 1132128572"
     },
     {
       "id": "dsh-multi-agent-gateway",
@@ -45,7 +46,19 @@
         "command": "npm install 后在 DSH 插件目录登记",
         "notes": "单层目录，解压即得包根"
       },
-      "adapters": ["opencode", "qoder", "workbuddy", "raccoon", "xiaohuanxiong"]
+      "adapters": [
+        "opencode",
+        "qoder",
+        "workbuddy",
+        "raccoon",
+        "xiaohuanxiong"
+      ],
+      "contact": "AI 交流群 1132128572"
     }
-  ]
+  ],
+  "contact": {
+    "group": "1132128572",
+    "label": "AI 交流群",
+    "url": "https://github.com/xiaobing-purge/dsh-purge"
+  }
 }

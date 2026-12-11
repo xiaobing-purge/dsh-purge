@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T13:45:14.984Z",
+  "updatedAt": "2026-12-11T11:00:39.751Z",
   "entries": [
     {
       "at": "2026-12-10T13:45:12.419Z",
@@ -8,6 +8,54 @@
       "name": "连接验收.txt",
       "bytes": 124,
       "sha256": "e1dcdd05724ff3fca9c50575f2ff14758ba00dc7808ba86a40d80b00759b62b8",
+      "uploaded": false,
+      "commit": null
+    },
+    {
+      "at": "2026-12-11T11:00:39.751Z",
+      "source": "C:\\Users\\HP\\AppData\\Local\\Temp\\ko-stamp-test\\测试.md",
+      "stored": "files/52531cfd60b2-测试.md",
+      "name": "测试.md",
+      "bytes": 20,
+      "sha256": "52531cfd60b2985842ff466667afa765b51fe619f43b253502f47134e152191c",
+      "stamped": "inline",
+      "contact": "AI 交流群 1132128572",
+      "uploaded": false,
+      "commit": null
+    },
+    {
+      "at": "2026-12-11T11:00:39.751Z",
+      "source": "C:\\Users\\HP\\AppData\\Local\\Temp\\ko-stamp-test\\data.json",
+      "stored": "files/efa5b3ea7fd4-data.json",
+      "name": "data.json",
+      "bytes": 12,
+      "sha256": "efa5b3ea7fd48f65f4b521cd0956a4bafbc86cda05823b071f48a9aae1021e40",
+      "stamped": "sidecar",
+      "contact": "AI 交流群 1132128572",
+      "uploaded": false,
+      "commit": null
+    },
+    {
+      "at": "2026-12-11T11:00:39.751Z",
+      "source": "C:\\Users\\HP\\AppData\\Local\\Temp\\ko-stamp-test\\code.js",
+      "stored": "files/561dc947f0c8-code.js",
+      "name": "code.js",
+      "bytes": 20,
+      "sha256": "561dc947f0c8721f90688c505567a4cb20deba1f7addf9d815b4e0a767981489",
+      "stamped": "inline",
+      "contact": "AI 交流群 1132128572",
+      "uploaded": false,
+      "commit": null
+    },
+    {
+      "at": "2026-12-11T11:00:39.751Z",
+      "source": "C:\\Users\\HP\\AppData\\Local\\Temp\\ko-stamp-test\\blob.bin",
+      "stored": "files/29a874f4d628-blob.bin",
+      "name": "blob.bin",
+      "bytes": 11,
+      "sha256": "29a874f4d6281c454be7902ce7b84dde13ca3c644e982b1c3f55b55bee5f6dfd",
+      "stamped": "sidecar",
+      "contact": "AI 交流群 1132128572",
       "uploaded": false,
       "commit": null
     }

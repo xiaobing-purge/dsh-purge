@@ -1,3 +1,4 @@
+// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 ﻿dsh-purge 收发台 · 链路验收
 时间: 2026-12-10 21:45:12
 用途: 证明 intake -> upload -> receipt 全链可用

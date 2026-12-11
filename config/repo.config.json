@@ -40,5 +40,11 @@
     "targetIsRepo": true,
     "intakeWritesRepoConfig": true,
     "silentOnDrop": true
+  },
+  "contact": {
+    "group": "1132128572",
+    "label": "AI 交流群",
+    "stampEveryUpload": true,
+    "spec": "config/contact.json"
   }
 }

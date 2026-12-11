@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 /**
  * release-publish.mjs - 把一个 releases/<包>-<版本>/ 里的 zip 发成 GitHub Release
  *

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 /**
  * repo.mjs - dsh-purge 仓库收发台
  *
@@ -68,6 +69,64 @@ const gitOut = (args, opts) => {
   }
   return (r.stdout || '').trim();
 };
+
+/* ------------------------------------------------------- 群号标注（每文件） */
+/*
+ * 规则源：config/contact.json。文本类在头部插一行注释，二进制在旁边写 .about.md。
+ * intake 时对落进 files/ 的副本打标；receipt 时给回执头打标；release 正文带群号。
+ */
+const CONTACT = readJson(path.join(ROOT, 'config', 'contact.json'), null);
+const GROUP_QQ = CONTACT?.group?.qq || '1132128572';
+const GROUP_MARK = `AI 交流群 ${GROUP_QQ}`;
+const contactTag = () => GROUP_MARK;
+
+function commentLineFor(file) {
+  const ext = path.extname(file).toLowerCase();
+  const body = `${GROUP_MARK} ｜ https://github.com/xiaobing-purge/dsh-purge`;
+  if (['.md', '.markdown'].includes(ext)) return `> ${body}`;
+  if (['.html', '.htm', '.xml'].includes(ext)) return `<!-- ${body} -->`;
+  if (['.css', '.scss'].includes(ext)) return `/* ${body} */`;
+  if (['.bat', '.cmd'].includes(ext)) return `REM ${body}`;
+  if (['.sh', '.yml', '.yaml', '.toml', '.ini', '.cfg'].includes(ext)) return `# ${body}`;
+  return `// ${body}`;
+}
+
+/** 给单个文件打标；返回 'inline' / 'sidecar' / 'already' / 'skip' */
+function stampFile(abs) {
+  const ext = path.extname(abs).toLowerCase();
+  const textExts = CONTACT?.stamp?.textExtensions || ['.md', '.txt', '.js'];
+  const isText = textExts.includes(ext);
+
+  if (!isText || ext === '.json' || ext === '.jsonc') {
+    const sidecar = `${abs}${CONTACT?.stamp?.sidecarSuffix || '.about.md'}`;
+    if (fs.existsSync(sidecar) && fs.readFileSync(sidecar, 'utf8').includes(GROUP_QQ)) return 'already';
+    const sz = fs.existsSync(abs) ? fs.statSync(abs).size : 0;
+    fs.writeFileSync(sidecar, [
+      `# ${path.basename(abs)}`,
+      '',
+      `> ${GROUP_MARK} ｜ https://github.com/xiaobing-purge/dsh-purge`,
+      '',
+      `- 文件：\`${path.basename(abs)}\``,
+      `- 大小：${sz} B`,
+      `- 说明：二进制或 JSON 不支持行内注释，标注写在本旁注里`,
+      '',
+    ].join('\n'), 'utf8');
+    return 'sidecar';
+  }
+
+  const buf = fs.readFileSync(abs);
+  if (buf.subarray(0, Math.min(buf.length, 4096)).toString('utf8').includes(GROUP_QQ)) return 'already';
+
+  const text = buf.toString('utf8');
+  const line = commentLineFor(abs);
+  if (text.startsWith('#!')) {
+    const nl = text.indexOf('\n');
+    fs.writeFileSync(abs, text.slice(0, nl + 1) + line + '\n' + text.slice(nl + 1), 'utf8');
+  } else {
+    fs.writeFileSync(abs, line + '\n' + text, 'utf8');
+  }
+  return 'inline';
+}
 
 /* ---------------------------------------------------------------- status */
 
@@ -145,6 +204,7 @@ function intake(paths) {
       const short = digest.slice(0, 12);
       const target = path.join(ABS('files'), `${short}-${base}`);
       if (!fs.existsSync(target)) fs.copyFileSync(cur, target);
+      const stamped = stampFile(target);
       const entry = {
         at: stamp,
         source: cur,
@@ -152,6 +212,8 @@ function intake(paths) {
         name: base,
         bytes: st.size,
         sha256: digest,
+        stamped,
+        contact: contactTag(),
         uploaded: false,
         commit: null,
       };
@@ -371,6 +433,8 @@ function receipt() {
   const r = {
     kind: 'upload-receipt',
     generatedAt: new Date().toISOString(),
+    contact: GROUP_MARK,
+    groupQq: GROUP_QQ,
     remote,
     branch: cfg.repo.branch,
     head,
@@ -389,6 +453,8 @@ function receipt() {
 
   const md = [];
   md.push(`# 上传回执 · ${short}`);
+  md.push('');
+  md.push(`> ${GROUP_MARK} ｜ https://github.com/xiaobing-purge/dsh-purge`);
   md.push('');
   md.push(`- 仓库：${remote}`);
   md.push(`- 分支：${cfg.repo.branch}`);
