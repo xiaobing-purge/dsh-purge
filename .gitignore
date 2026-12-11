@@ -28,6 +28,12 @@ node_modules/
 npm-debug.log*
 *.log
 
+# 例外：入库的发布包允许带 zip / 7z
+!releases/**/*.zip
+!releases/**/*.7z
+!files/**/*.zip
+!files/**/*.7z
+
 # 临时草稿
 .scratch/
 scripts/tmp-*.mjs

@@ -1,0 +1,25 @@
+{
+  "kind": "upload-receipt",
+  "generatedAt": "2026-12-10T13:46:12.987Z",
+  "remote": "https://github.com/xiaobing-purge/dsh-purge.git",
+  "branch": "main",
+  "head": "ee4c679df177d9d806559074a7bd3b79af8df642a56da6c63fb42634a7845e25",
+  "headShort": "ee4c679d",
+  "commitAuthor": "xiaobing-purge",
+  "commitDate": "2026-12-10T21:46:10+08:00",
+  "commitSubject": "intake: 2026-12-10T13:46:10.416Z (3 files)",
+  "filesInCommit": 1,
+  "totalBytes": 124,
+  "files": [
+    {
+      "name": "连接验收.txt",
+      "bytes": 124,
+      "sha256": "e1dcdd05724ff3fca9c50575f2ff14758ba00dc7808ba86a40d80b00759b62b8",
+      "stored": "files/e1dcdd05724f-连接验收.txt",
+      "uploaded": false,
+      "commit": null,
+      "at": "2026-12-10T13:45:12.419Z"
+    }
+  ],
+  "verifyUrl": "https://github.com/xiaobing-purge/dsh-purge/commit/ee4c679df177d9d806559074a7bd3b79af8df642a56da6c63fb42634a7845e25"
+}

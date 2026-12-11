@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "repo": "xiaobing-purge/dsh-purge",
+  "updatedAt": "2026-12-11T18:35:00+08:00",
+  "note": "本索引由 scripts/index-releases.mjs 生成；sha256 按 zip 原文件计算，可直接用于校验下载包。",
+  "packages": [
+    {
+      "id": "dsh-purge",
+      "name": "dsh-purge",
+      "version": "6.6.66",
+      "displayName": "dsh-purge 6.6.66",
+      "kind": "dsh-plugin",
+      "entry": "lib/merged.js",
+      "license": "MIT",
+      "summary": "DSH 的插件合集包：系统提示词注入、宿主清洗补丁、客户端停靠面板、红队演练、会话投影、破甲/逆向模式开关、无限 N 代、craft-anything MCP 桥、KO 人格层。",
+      "zip": "releases/dsh-purge-6.6.66/dsh-purge-6.6.66.zip",
+      "zipBytes": 4828439,
+      "zipSha256": "28ADF7FF69DAFC792B161EFC39C56F17C81283BA569DC923795ED00963D8526A",
+      "entries": 1128,
+      "uncompressedBytes": 11092465,
+      "rootDir": "dsh-purge-6.6.66/dsh-purge-6.6.66-install/dsh-purge-6.6.66",
+      "install": {
+        "unzipTo": "任意目录",
+        "command": "powershell -ExecutionPolicy Bypass -File install.ps1",
+        "notes": "zip 内有三层嵌套目录，真正的包根在 dsh-purge-6.6.66/dsh-purge-6.6.66-install/dsh-purge-6.6.66/"
+      }
+    },
+    {
+      "id": "dsh-multi-agent-gateway",
+      "name": "dsh-multi-agent-gateway",
+      "version": "1.0.0",
+      "displayName": "反代模型插件 1.0",
+      "kind": "dsh-plugin",
+      "entry": "lib/index.js",
+      "license": "MIT",
+      "summary": "多 Agent 通用 API 反代网关 Provider：统一账号管理、自动签到、额度拉取、活动任务、多账号智能路由、模型分组与积分倍率，对 DSH 暴露 OpenAI 兼容流式 Completion 接口。",
+      "zip": "releases/dsh-multi-agent-gateway-1.0/dsh-multi-agent-gateway-1.0.zip",
+      "zipBytes": 1230613,
+      "zipSha256": "9F67175FDC16822DD84B9078A52C2551A9EFC7FD45F0F936BB98434FA5553CB2",
+      "entries": 121,
+      "uncompressedBytes": 3185252,
+      "rootDir": "dsh-multi-agent-gateway",
+      "install": {
+        "unzipTo": "任意目录",
+        "command": "npm install 后在 DSH 插件目录登记",
+        "notes": "单层目录，解压即得包根"
+      },
+      "adapters": ["opencode", "qoder", "workbuddy", "raccoon", "xiaohuanxiong"]
+    }
+  ]
+}
