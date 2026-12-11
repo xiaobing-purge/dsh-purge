@@ -1,0 +1,25 @@
+{
+  "kind": "upload-receipt",
+  "generatedAt": "2026-12-11T10:35:57.575Z",
+  "remote": "https://github.com/xiaobing-purge/dsh-purge.git",
+  "branch": "main",
+  "head": "299b4f478ffb01eba3d870a5d890eec3ab18cc55f0a7c16076e6d35891a99cbd",
+  "headShort": "299b4f47",
+  "commitAuthor": "xiaobing-purge",
+  "commitDate": "2026-12-11T18:35:55+08:00",
+  "commitSubject": "releases: 上架 dsh-purge 6.6.66 与 dsh-multi-agent-gateway 1.0.0（含 sha256 索引）",
+  "filesInCommit": 1,
+  "totalBytes": 124,
+  "files": [
+    {
+      "name": "连接验收.txt",
+      "bytes": 124,
+      "sha256": "e1dcdd05724ff3fca9c50575f2ff14758ba00dc7808ba86a40d80b00759b62b8",
+      "stored": "files/e1dcdd05724f-连接验收.txt",
+      "uploaded": false,
+      "commit": null,
+      "at": "2026-12-10T13:45:12.419Z"
+    }
+  ],
+  "verifyUrl": "https://github.com/xiaobing-purge/dsh-purge/commit/299b4f478ffb01eba3d870a5d890eec3ab18cc55f0a7c16076e6d35891a99cbd"
+}
