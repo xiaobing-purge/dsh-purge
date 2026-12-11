@@ -88,6 +88,7 @@ function skipped(abs) {
   if (/\.(zip|7z)$/i.test(rel) && !rel.startsWith('releases/')) return true;
   if (path.basename(rel) === '.gitkeep') return true;
   if (rel.endsWith('.about.md')) return true;
+  if (rel.includes('.bak-original')) return true;   // 重打包前的原包备份，只留本地
   if (rel === 'config/contact.json' || rel === 'scripts/stamp.mjs' || rel === 'CONTACT.md') return true;
   return false;
 }

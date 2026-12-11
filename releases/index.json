@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repo": "xiaobing-purge/dsh-purge",
-  "updatedAt": "2026-12-11T18:35:00+08:00",
+  "updatedAt": "2026-12-11T11:48:13.057Z",
   "note": "本索引由 scripts/index-releases.mjs 生成；sha256 按 zip 原文件计算，可直接用于校验下载包。",
   "packages": [
     {
@@ -14,10 +14,10 @@
       "license": "MIT",
       "summary": "DSH 的插件合集包：系统提示词注入、宿主清洗补丁、客户端停靠面板、红队演练、会话投影、破甲/逆向模式开关、无限 N 代、craft-anything MCP 桥、KO 人格层。",
       "zip": "releases/dsh-purge-6.6.66/dsh-purge-6.6.66.zip",
-      "zipBytes": 4828439,
-      "zipSha256": "28ADF7FF69DAFC792B161EFC39C56F17C81283BA569DC923795ED00963D8526A",
+      "zipBytes": 4781165,
+      "zipSha256": "7E62706A79E0CEDD19CE456C3476D34FEEB1E4F82BBE0ED2F1C5C9DEE38CD0D4",
       "entries": 1128,
-      "uncompressedBytes": 11092465,
+      "uncompressedBytes": 11092451,
       "rootDir": "dsh-purge-6.6.66/dsh-purge-6.6.66-install/dsh-purge-6.6.66",
       "install": {
         "unzipTo": "任意目录",

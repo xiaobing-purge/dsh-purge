@@ -14,7 +14,7 @@ xiaobing 的 dsh-purge 仓库。本仓库同时充当**收发台**：往里丢�
 
 | 包 | 版本 | 大小 | SHA256（前 16 位） | 群 |
 |---|---|---|---|---|
-| dsh-purge | 6.6.66 | 4828439 B | `28ADF7FF69DAFC79` | AI 交流群 1132128572 |
+| dsh-purge | 6.6.66 | 4781165 B | `7E62706A79E0CEDD` | AI 交流群 1132128572 |
 | dsh-multi-agent-gateway（反代模型插件） | 1.0.0 | 1230613 B | `9F67175FDC16822D` | AI 交流群 1132128572 |
 
 两种下载入口都有：仓库内 `releases/` 目录，以及 GitHub Releases 独立下载。索引在 [releases/index.json](releases/index.json)，说明在 [releases/README.md](releases/README.md)。

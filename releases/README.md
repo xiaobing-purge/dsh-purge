@@ -8,7 +8,7 @@
 
 | 包 | 版本 | 大小 | SHA256（前 16 位） | 条目 | 群号 | 直链 |
 |---|---|---|---|---|---|---|
-| dsh-purge | 6.6.66 | 4828439 B | `28ADF7FF69DAFC79` | 1128 | 1132128572 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-purge-6.6.66) · [仓库内](dsh-purge-6.6.66/dsh-purge-6.6.66.zip) |
+| dsh-purge | 6.6.66 | 4781165 B | `7E62706A79E0CEDD` | 1128 | 1132128572 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-purge-6.6.66) · [仓库内](dsh-purge-6.6.66/dsh-purge-6.6.66.zip) |
 | dsh-multi-agent-gateway | 1.0.0 | 1230613 B | `9F67175FDC16822D` | 121 | 1132128572 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-multi-agent-gateway-1.0.0) · [仓库内](dsh-multi-agent-gateway-1.0/dsh-multi-agent-gateway-1.0.zip) |
 
 > **AI 交流群 1132128572** —— 插件使用答疑、版本更新通知、报错排查都在群里。
@@ -19,7 +19,7 @@
 
 ```powershell
 Get-FileHash .\dsh-purge-6.6.66\dsh-purge-6.6.66.zip -Algorithm SHA256
-# 28ADF7FF69DAFC792B161EFC39C56F17C81283BA569DC923795ED00963D8526A
+# 7E62706A79E0CEDD19CE456C3476D34FEEB1E4F82BBE0ED2F1C5C9DEE38CD0D4
 
 Get-FileHash .\dsh-multi-agent-gateway-1.0\dsh-multi-agent-gateway-1.0.zip -Algorithm SHA256
 # 9F67175FDC16822DD84B9078A52C2551A9EFC7FD45F0F936BB98434FA5553CB2
@@ -35,11 +35,12 @@ node scripts/index-releases.mjs --write  # 按实际文件回填
 ## dsh-purge 6.6.66
 
 - 包名 `dsh-purge`，`main: lib/merged.js`，MIT
-- 1128 条目 / 解压后 11092465 字节
-- zip 原文件 4828439 字节
+- 1128 条目 / 解压后 11092451 字节
+- zip 原文件 4781165 字节
 - 解压后包根在 **第三层**：`dsh-purge-6.6.66/dsh-purge-6.6.66-install/dsh-purge-6.6.66/`
 - 装法：`powershell -ExecutionPolicy Bypass -File install.ps1`
 - 内容：系统提示词注入、宿主清洗补丁、客户端停靠面板、红队演练、会话投影、破甲/逆向模式开关、无限 N 代、craft-anything MCP 桥、KO 人格层
+- 已二次打包：把原作者示例路径里的 `bob` / `fanqi` / `<你>` / `YOURNAME` 统一改成 `HP`，其余 1013 个文件逐字节未动
 
 ## dsh-multi-agent-gateway 1.0.0
 

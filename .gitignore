@@ -37,3 +37,6 @@ npm-debug.log*
 # 临时草稿
 .scratch/
 scripts/tmp-*.mjs
+
+# 重打包前的原包备份，只留本地
+*.bak-original*
