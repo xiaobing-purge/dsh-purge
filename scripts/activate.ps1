@@ -4,8 +4,9 @@ param(
   [switch]$Api
 )
 # 一次激活：写 token 到 .secrets\token.txt（已 gitignore），然后立刻 preflight + sync
+# 仓库根取脚本自己所在目录的上一级，不写死本机路径
 $ErrorActionPreference = 'Stop'
-$root = 'C:\Users\HP\dsh-purge'
+$root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $t = $Token.Trim()

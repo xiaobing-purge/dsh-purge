@@ -207,7 +207,8 @@ function intake(paths) {
       const stamped = stampFile(target);
       const entry = {
         at: stamp,
-        source: cur,
+        // 只记文件名，不记本机绝对路径：仓库是公开的，路径会暴露用户名与目录结构
+        source: base,
         stored: path.relative(ROOT, target).replaceAll('\\', '/'),
         name: base,
         bytes: st.size,
