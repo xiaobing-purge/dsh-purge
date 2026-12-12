@@ -60,7 +60,6 @@ node scripts/repo.mjs receipt
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `Connection was reset` | HTTP/2 被中间设备打断 | `git config --global http.version HTTP/1.1` |
 | `remote rejected ... non-fast-forward` | 远端有新提交 | `git pull --rebase origin main` 后再 upload |
 | intake 报 `skip oversize` | 超过 50 MiB | 调 `upload.maxFileBytes`，或用 Git LFS |
 
