@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 /**
  * push-now.mjs - token 到位后一把推：git 优先，网络抖就切 API，成功即出回执
  *

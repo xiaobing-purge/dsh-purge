@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 /**
  * repack-zip.mjs - 把发布包里第三方作者的示例路径改成指定用户名，重新打包
  *

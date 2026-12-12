@@ -1,4 +1,3 @@
-// AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 ﻿// poll-device.mjs - 轮询 GitHub 设备授权，拿到 token 就落盘并立刻推送
 // 用法: node scripts/poll-device.mjs <device_code>
 import { execFileSync } from 'node:child_process';

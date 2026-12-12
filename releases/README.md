@@ -1,19 +1,13 @@
-> AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
-
 # 发布包索引
-
-**AI 交流群：1132128572**
 
 本目录存放可直接下载的插件发布包，同时每个包在 GitHub Releases 有一份独立下载入口。
 
-| 包 | 版本 | 大小 | SHA256（前 16 位） | 条目 | 群号 | 直链 |
-|---|---|---|---|---|---|---|
-| dsh-purge | 6.6.66 | 4781165 B | `7E62706A79E0CEDD` | 1128 | 1132128572 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-purge-6.6.66) · [仓库内](dsh-purge-6.6.66/dsh-purge-6.6.66.zip) |
-| dsh-multi-agent-gateway | 1.0.0 | 1230613 B | `9F67175FDC16822D` | 121 | 1132128572 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-multi-agent-gateway-1.0.0) · [仓库内](dsh-multi-agent-gateway-1.0/dsh-multi-agent-gateway-1.0.zip) |
+| 包 | 版本 | 大小 | SHA256（前 16 位） | 条目 | 直链 |
+|---|---|---|---|---|---|
+| dsh-purge | 6.6.66 | 4781165 B | `7E62706A79E0CEDD` | 1128 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-purge-6.6.66) · [仓库内](dsh-purge-6.6.66/dsh-purge-6.6.66.zip) |
+| dsh-multi-agent-gateway | 1.0.0 | 1230613 B | `9F67175FDC16822D` | 121 | [Release](https://github.com/xiaobing-purge/dsh-purge/releases/tag/dsh-multi-agent-gateway-1.0.0) · [仓库内](dsh-multi-agent-gateway-1.0/dsh-multi-agent-gateway-1.0.zip) |
 
-> **AI 交流群 1132128572** —— 插件使用答疑、版本更新通知、报错排查都在群里。
-
-机器可读索引：`index.json`。字段含完整 SHA256、解压体积、包根路径、安装命令、release 地址、群号。
+机器可读索引：`index.json`。字段含完整 SHA256、解压体积、包根路径、安装命令、release 地址。
 
 ## 校验
 
@@ -56,10 +50,7 @@ node scripts/index-releases.mjs --write  # 按实际文件回填
 ```bash
 mkdir releases/<包名>-<版本>
 # zip 丢进去，文件名 <包名>-<版本>.zip
-node scripts/index-releases.mjs --write    # 回填 sha256 / 条目数 / 解压体积
-node scripts/stamp.mjs releases            # 打群号标注
-node scripts/repo.mjs sync releases        # 推送
+node scripts/index-releases.mjs --write       # 回填 sha256 / 条目数 / 解压体积
+node scripts/repo.mjs sync releases           # 推送
 node scripts/release-publish.mjs --id <包名>  # 打 tag + 建 release + 上传资产
 ```
-
-所有包都会带 **AI 交流群 1132128572** 标注，新加的一样。

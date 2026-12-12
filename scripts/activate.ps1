@@ -1,4 +1,3 @@
-# AI 交流群 1132128572 ｜ https://github.com/xiaobing-purge/dsh-purge
 param(
   [Parameter(Mandatory = $true)][string]$Token,
   [switch]$Api
